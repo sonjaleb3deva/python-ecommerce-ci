@@ -1,3 +1,9 @@
+PROMO_CODES = {
+    "WELCOME10": 10,
+    "SALE25": 25,
+    "HALF50": 50,
+}
+
 class Product:
     def __init__(self, product_id: str, name: str, price: float, stock: int):
         if price < 0 or stock < 0:
@@ -7,12 +13,9 @@ class Product:
         self.price = price
         self.stock = stock
 
-
 class ShoppingCart:
     def __init__(self, products: list[Product]):
-        # Каталог магазина: "ID_товара" -> объект Product
         self.catalog = {item.id: item for item in products}
-        # Корзина покупателя: "ID_товара" -> количество_в_корзине
         self.items: dict[str, int] = {}
 
     def add_item(self, product_id: str, quantity: int):
@@ -33,14 +36,21 @@ class ShoppingCart:
         if quantity is not None and quantity <= 0:
             raise ValueError("Количество для удаления должно быть больше нуля")
 
-        # Если количество не указано или >= текущего, убираем товар полностью
+        # если кол-во не указано или >= текущего, убираем товар полностью
         if quantity is None or quantity >= self.items[product_id]:
             del self.items[product_id]
         else:
             self.items[product_id] -= quantity
 
-    def get_total(self) -> float:
+    def get_total(self, promo_code: str | None = None) -> float:
         total = 0.0
         for product_id, quantity in self.items.items():
             total += self.catalog[product_id].price * quantity
+
+        if promo_code is not None:
+            if promo_code not in PROMO_CODES:
+                raise ValueError("Недействительный промокод")
+            discount = PROMO_CODES[promo_code]
+            total = total * (100 - discount) / 100
+
         return round(total, 2)
