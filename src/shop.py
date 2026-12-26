@@ -1,3 +1,10 @@
+PROMO_CODES = {
+    "WELCOME10": 10,
+    "SALE25": 25,
+    "HALF50": 50,
+}
+
+
 class Product:
     def __init__(self, product_id: str, name: str, price: float, stock: int):
         if price < 0 or stock < 0:
@@ -37,8 +44,17 @@ class ShoppingCart:
         else:
             self.items[product_id] -= quantity
 
-    def get_total(self) -> float:
+
+    # скидки
+    def get_total(self, promo_code: str | None = None) -> float:
         total = 0.0
         for product_id, quantity in self.items.items():
             total += self.catalog[product_id].price * quantity
+
+        if promo_code is not None:
+            if promo_code not in PROMO_CODES:
+                raise ValueError("Недействительный промокод")
+            discount = PROMO_CODES[promo_code]
+            total = total * (100 - discount) / 100
+
         return round(total, 2)
