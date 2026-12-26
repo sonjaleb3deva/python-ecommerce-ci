@@ -68,3 +68,15 @@ def test_get_total(cart):
     cart.add_item("prod_1", 1)
     cart.add_item("prod_2", 2)
     assert cart.get_total() == 35000.0
+
+#скидки
+def test_get_total_with_promo(cart):
+    cart.add_item("prod_1", 1)
+    assert cart.get_total("WELCOME10") == 27000.0
+    assert cart.get_total("HALF50") == 15000.0
+
+
+def test_get_total_invalid_promo(cart):
+    cart.add_item("prod_1", 1)
+    with pytest.raises(ValueError):
+        cart.get_total("INVALID_CODE")
